@@ -591,11 +591,15 @@
   .perf-meter i { display: block; height: 100%; background: linear-gradient(90deg, #D3AC86, var(--wood)); border-radius: 999px; }
   .perf-meter i.win { background: linear-gradient(90deg, #8FBF9C, var(--green)); }
   .perf-state { font-size: 9.5px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
-  .perf-series { display: flex; align-items: flex-end; gap: 3px; margin-top: 11px; }
+  .perf-series {
+    display: flex; align-items: flex-end; gap: 3px;
+    margin-top: 12px; padding-top: 2px;
+    border-bottom: 1px solid #E7DAC7;
+  }
   .perf-col { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; min-width: 0; }
   .perf-col b { font-size: 8px; font-weight: 800; color: var(--wood); line-height: 1; }
-  .perf-col i { display: block; width: 100%; background: #E6D3B8; border-radius: 2px 2px 0 0; }
-  .perf-col em { font-size: 7.5px; color: #A5947F; font-style: normal; white-space: nowrap; line-height: 1; }
+  .perf-col i { display: block; width: 100%; background: linear-gradient(180deg, #DDBE99, #CFA77D); border-radius: 3px 3px 0 0; }
+  .perf-col em { font-size: 7.5px; color: #A5947F; font-style: normal; white-space: nowrap; line-height: 1; padding-bottom: 3px; }
   .perf-legend { font-size: 9.5px; color: #A5947F; margin-top: 6px; line-height: 1.5; }
 
   /* 현황 대시보드 */
@@ -1177,7 +1181,7 @@
       var dmax = 1;
       daily.forEach(function (d) { dmax = Math.max(dmax, Number(d.n) || 0); });
       series = '<div class="perf-series">' + daily.map(function (d, i) {
-        var h = Math.max(3, Math.round(((Number(d.n) || 0) / dmax) * 34));
+        var h = Math.max(5, Math.round(Math.sqrt((Number(d.n) || 0) / dmax) * 42));
         var show = i % 2 === 0 || i === daily.length - 1;
         return '<div class="perf-col" title="' + esc(d.date) + " " + esc(d.n) + '건">' +
           "<b>" + esc(d.n) + "</b>" +
