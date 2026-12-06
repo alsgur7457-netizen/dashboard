@@ -602,6 +602,61 @@
   .perf-col em { font-size: 7px; color: #A5947F; font-style: normal; white-space: nowrap; line-height: 1; padding-bottom: 3px; letter-spacing: -0.03em; }
   .perf-legend { font-size: 9.5px; color: #A5947F; margin-top: 6px; line-height: 1.5; }
 
+  /* 누적 적립 · 설문 패널 · 출석체크 */
+  .money-card {
+    background: linear-gradient(160deg, #FFFCF5, #F9EFDD);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 15px 15px 13px;
+    margin-bottom: 9px;
+    box-shadow: var(--shadow);
+  }
+  .money-label { font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: 0.03em; }
+  .money-total { font-size: 30px; font-weight: 800; color: var(--wood-dark); letter-spacing: -0.035em; line-height: 1.05; margin-top: 4px; }
+  .money-total-sub { font-size: 10px; color: var(--muted); line-height: 1.5; margin-top: 6px; }
+  .money-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 11px; }
+  .money-group { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 8px 8px 7px; min-width: 0; }
+  .money-group .mg-name { font-size: 9.5px; font-weight: 800; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .money-group .mg-val { font-size: 12.5px; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; line-height: 1.2; word-break: keep-all; }
+  .money-group .mg-sub { font-size: 9px; color: #A5947F; margin-top: 3px; line-height: 1.35; }
+  .money-group.info .mg-val { color: var(--blue); }
+  .money-group.amber .mg-val { color: var(--amber); }
+  .money-group.pause .mg-val { color: var(--muted); }
+  .money-group.ok .mg-val, .money-group.green .mg-val { color: var(--green); }
+  .money-pending {
+    margin-top: 10px; padding-top: 9px; border-top: 1px dashed #E4D3BB;
+    font-size: 9.5px; color: #8A7458; line-height: 1.5;
+  }
+
+  .pr-total { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 2px; }
+  .pr-total b { font-size: 22px; font-weight: 800; color: var(--wood-dark); letter-spacing: -0.02em; line-height: 1; }
+  .pr-total span { font-size: 11px; font-weight: 800; color: var(--wood); }
+  .pr-sum { font-size: 10px; color: var(--muted); margin-top: 5px; line-height: 1.45; }
+  .plist { margin-top: 10px; }
+  .prow { padding: 8px 0 0; border-top: 1px dashed #EBDFCE; margin-top: 8px; }
+  .prow:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+  .prow-top { display: flex; align-items: center; gap: 6px; }
+  .prow-name { flex: 1 1 auto; min-width: 0; font-size: 11.5px; font-weight: 800; color: #46392D; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .prow-val { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: var(--wood-dark); white-space: nowrap; letter-spacing: -0.01em; }
+  .pill.mini { font-size: 9px; padding: 2px 6px; }
+  .prow-meter { height: 4px; background: #EDE3D4; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+  .prow-meter i { display: block; height: 100%; background: linear-gradient(90deg, #D9BE9C, var(--wood)); border-radius: 999px; }
+  .prow-meter i.zero { background: #E3D6C3; }
+  .prow-note { font-size: 9.5px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+
+  .csum {
+    font-size: 10.5px; font-weight: 800; color: var(--wood-dark);
+    background: #FBF4E8; border: 1px solid var(--border); border-radius: 10px;
+    padding: 7px 9px; margin-top: 2px; line-height: 1.45;
+  }
+  .crow { padding: 9px 0 0; border-top: 1px dashed #EBDFCE; margin-top: 9px; }
+  .csum + .crow { border-top: 0; margin-top: 8px; padding-top: 0; }
+  .crow-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .crow-name { font-size: 12.5px; font-weight: 800; color: var(--wood-dark); letter-spacing: -0.01em; }
+  .crow-sch { font-size: 9.5px; font-weight: 700; color: var(--muted); margin-top: 1px; }
+  .crow-earn { font-size: 11px; color: #4A3D31; margin-top: 4px; line-height: 1.4; }
+  .crow-note { font-size: 9.5px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+
   /* 현황 대시보드 */
   .alert-banner {
     background: var(--red-bg);
@@ -1200,6 +1255,63 @@
     return '<div class="section-title">📈 설문·체험단 실적</div>' + cards + foot;
   }
 
+  /* ---------- 누적 적립 · 설문 패널 · 출석체크 ---------- */
+  function renderEarnings(e) {
+    if (!e) return "";
+    var groups = (e.groups || []).map(function (g) {
+      return '<div class="money-group ' + toneClass(g.tone) + '">' +
+        '<div class="mg-name">' + esc(g.name) + "</div>" +
+        '<div class="mg-val">' + esc(g.value) + "</div>" +
+        (g.approx ? '<div class="mg-sub">' + esc(g.approx) + "</div>" : "") +
+        (g.note ? '<div class="mg-sub">' + esc(g.note) + "</div>" : "") + "</div>";
+    }).join("");
+    return '<div class="section-title">💰 누적 적립 현황</div>' +
+      '<div class="money-card">' +
+      '<div class="money-label">지금까지 모은 금액 (참고)</div>' +
+      '<div class="money-total">' + esc(e.totalLabel) + "</div>" +
+      (e.totalNote ? '<div class="money-total-sub">' + esc(e.totalNote) + "</div>" : "") +
+      (groups ? '<div class="money-groups">' + groups + "</div>" : "") +
+      (e.pending ? '<div class="money-pending">⏳ ' + esc(e.pending) + "</div>" : "") +
+      "</div>";
+  }
+  function renderPanels(p) {
+    if (!p || !(p.items || []).length) return "";
+    var max = 1;
+    p.items.forEach(function (it) { max = Math.max(max, Number(it.v) || 0); });
+    var rows = p.items.map(function (it) {
+      var v = Number(it.v) || 0;
+      var w = v ? Math.max(4, Math.round((v / max) * 100)) : 0;
+      return '<div class="prow">' +
+        '<div class="prow-top"><span class="prow-name">' + esc(it.name) + "</span>" +
+        '<span class="pill mini ' + toneClass(it.tone) + '">' + esc(it.state) + "</span>" +
+        '<span class="prow-val">' + esc(it.value) + "</span></div>" +
+        '<div class="prow-meter"><i' + (w ? ' style="width:' + w + '%"' : ' class="zero"') + "></i></div>" +
+        (it.note ? '<div class="prow-note">' + esc(it.note) + "</div>" : "") + "</div>";
+    }).join("");
+    return '<div class="section-title">📝 설문 패널 현황</div>' +
+      '<div class="card"><div class="pr-total"><b>' + esc(p.total) + "</b>" +
+      (p.totalExtra ? "<span>" + esc(p.totalExtra) + "</span>" : "") + "</div>" +
+      (p.summary ? '<div class="pr-sum">' + esc(p.summary) + "</div>" : "") +
+      '<div class="plist">' + rows + "</div></div>";
+  }
+  function renderCheckins(c) {
+    if (!c || !(c.channels || []).length) return "";
+    var rows = c.channels.map(function (ch) {
+      return '<div class="crow"><div class="crow-top"><div>' +
+        '<div class="crow-name">' + esc(ch.name) + "</div>" +
+        '<div class="crow-sch">' + esc(ch.schedule) + "</div></div>" +
+        '<span class="pill ' + toneClass(ch.tone) + '">' + esc(ch.status) + "</span></div>" +
+        (ch.earn ? '<div class="crow-earn">' + esc(ch.earn) + "</div>" : "") +
+        (ch.note ? '<div class="crow-note">' + esc(ch.note) + "</div>" : "") + "</div>";
+    }).join("");
+    return '<div class="section-title">✅ 출석체크 · 쇼핑몰 적립</div>' +
+      '<div class="card">' +
+      (c.summary ? '<div class="csum">' + esc(c.summary) + "</div>" : "") +
+      rows +
+      (c.smileCash ? '<div class="perf-legend" style="margin-top:9px">' + esc(c.smileCash) + "</div>" : "") +
+      "</div>";
+  }
+
   /* ---------- 현황 대시보드 ---------- */
   function renderIssues(list) {
     if (!list || !list.length) return "";
@@ -1260,8 +1372,10 @@
     return '<div class="section-title">📌 주요 진행·모니터링</div>' + cards;
   }
   function renderDash(d) {
-    app.innerHTML = renderIssues(d.issues) + renderKpis(d.kpis) + renderPerformance(d.performance) +
-      renderSchedule(d.schedule) + renderRoutines(d.routines) + renderMonitoring(d.monitoring);
+    app.innerHTML = renderIssues(d.issues) + renderKpis(d.kpis) + renderEarnings(d.earnings) +
+      renderPanels(d.panels) + renderCheckins(d.checkins) + renderPerformance(d.performance) +
+      renderSchedule(d.schedule) + renderRoutines(d.routines) + renderMonitoring(d.monitoring) +
+      (d.panels && d.panels.asOf ? '<div class="perf-legend">적립·패널 집계 기준 ' + esc(d.panels.asOf) + "</div>" : "");
   }
 
   /* ---------- 로드 ---------- */
